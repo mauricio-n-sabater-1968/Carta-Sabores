@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sabores &amp; Brasas Restó — Carta Digital</title>
+<style>
+  :root {
+    --bg-dark: #14100d;
+    --card-bg: rgba(25, 20, 16, 0.92);
+    --card-border: rgba(255, 224, 178, 0.16);
+    --accent: #e07a24;
+    --accent-hover: #f08b33;
+    --accent-soft: rgba(224, 122, 36, 0.18);
+    --text-main: #fbf6ef;
+    --text-muted: #d6c8b8;
+    --success: #2ea043;
+    --danger: #d9534f;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  }
+
+  body {
+    background-color: var(--bg-dark);
+    color: var(--text-main);
+    min-height: 100vh;
+    padding-bottom: 110px;
+    background-image:
+      linear-gradient(to bottom, rgba(16, 12, 9, 0.76), rgba(16, 12, 9, 0.94)),
+      url('https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=1600&q=80');
+    background-size: cover;
+    background-position: center top;
+    background-attachment: fixed;
+  }
+
+  header {
+    background: linear-gradient(to bottom, rgba(12, 9, 7, 0.72), rgba(18, 13, 10, 0.94)),
+      url('https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=1400&q=80') center/cover no-repeat;
+    border-bottom: 1px solid var(--card-border);
+    padding: 18px 16px 16px;
+    position: sticky;
+    top: 45px;
+    z-index: 20;
+    backdrop-filter: blur(8px);
+  }
+
+  .header-inner {
+    max-width: 960px;
+    margin: 0 auto;
+  }
+
+  .brand-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .brand-title {
+    font-size: 1.55rem;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    color: #fff8ee;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.65);
+  }
+
+  .brand-sub {
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .sync-badge {
+    display: inline-block;
+    font-size: 0.75rem;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgba(46, 160, 67, 0.18);
+    border: 1px solid rgba(46, 160, 67, 0.45);
+    color: #86efac;
+    margin-top: 4px;
+    cursor: pointer;
+  }
+
+  .sync-badge.offline {
+    background: rgba(224, 122, 36, 0.18);
+    border-color: rgba(224, 122, 36, 0.5);
+    color: #ffd6a5;
+  }
+
+  .header-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .mesa-select-header {
+    background: rgba(25, 20, 16, 0.92);
+    color: #fff;
+    border: 1px solid var(--accent);
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .btn-pagar {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 9px 16px;
+    font-weight: 700;
+    font-size: 0.95rem;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(224, 122, 36, 0.35);
+    transition: transform 0.12s ease, background 0.15s ease;
+  }
+
+  .btn-pagar:hover {
+    background: var(--accent-hover);
+    transform: translateY(-1px);
+  }
+
+  .nav-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 14px;
+    gap: 10px;
+  }
+
+  .nav-arrow {
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+    border: 1px solid var(--card-border);
+    border-radius: 10px;
+    padding: 8px 14px;
+    font-weight: 700;
+    font-size: 0.92rem;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+
+  .nav-arrow:hover:not(:disabled) {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .nav-arrow:disabled {
+    opacity: 0.25;
+    cursor: not-allowed;
+  }
+
+  .category-indicator {
+    text-align: center;
+    flex: 1;
+  }
+
+  .category-name {
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: #ffd6a5;
+  }
+
+  .category-step {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+
+  main {
+    max-width: 960px;
+    margin: 18px auto 0;
+    padding: 0 14px;
+  }
+
+  .items-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 12px;
+  }
+
+  .item-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+    transition: border-color 0.15s ease, transform 0.12s ease;
+  }
+
+  .item-card.selected {
+    border-color: var(--accent);
+    background: rgba(42, 29, 18, 0.95);
+  }
+
+  .item-top {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .item-check {
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    accent-color: var(--accent);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .item-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  .item-id {
+    font-size: 0.74rem;
+    color: #ffb870;
+    font-weight: 600;
+  }
+
+  .item-desc {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-top: 4px;
+    line-height: 1.35;
+  }
+
+  .item-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 8px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+  }
+
+  .item-price {
+    font-size: 1rem;
+    font-weight: 800;
+    color: #ffd199;
+  }
+
+  .qty-box {
+    display: none;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .item-card.selected .qty-box {
+    display: flex;
+  }
+
+  .qty-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    border: 1px solid var(--accent);
+    background: var(--accent-soft);
+    color: #fff;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .qty-val {
+    min-width: 20px;
+    text-align: center;
+    font-weight: 700;
+  }
+
+  .bottom-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: rgba(16, 12, 9, 0.96);
+    border-top: 1px solid var(--card-border);
+    padding: 12px 16px;
+    z-index: 25;
+    backdrop-filter: blur(10px);
+  }
+
+  .bottom-inner {
+    max-width: 960px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .total-label {
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    color: var(--text-muted);
+    font-weight: 700;
+  }
+
+  .total-amount {
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: #ffd199;
+  }
+
+  .acumulado-sub {
+    font-size: 0.78rem;
+    color: #a3e635;
+  }
+
+  .btn-terminar {
+    background: var(--success);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    padding: 11px 20px;
+    font-weight: 800;
+    font-size: 0.95rem;
+    cursor: pointer;
+  }
+
+  .btn-terminar:hover {
+    filter: brightness(1.08);
+  }
+
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.78);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 50;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal-card {
+    background: #1d1612;
+    border: 1px solid var(--card-border);
+    border-radius: 18px;
+    width: 100%;
+    max-width: 480px;
+    padding: 22px;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+
+  .modal-title {
+    font-size: 1.25rem;
+    font-weight: 800;
+    margin-bottom: 12px;
+    color: #ffd6a5;
+  }
+
+  .mesas-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    margin: 14px 0 18px;
+  }
+
+  .mesa-btn {
+    padding: 10px 6px;
+    border-radius: 10px;
+    border: 1px solid var(--card-border);
+    background: rgba(255,255,255,0.06);
+    color: #fff;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .mesa-btn.active, .mesa-btn:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .wsp-prefix-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 6px;
+    margin-bottom: 14px;
+  }
+
+  .wsp-prefix-badge {
+    background: rgba(224, 122, 36, 0.2);
+    border: 1px solid var(--accent);
+    color: #ffd6a5;
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+
+  .wsp-prefix-group .form-input {
+    margin: 0;
+  }
+
+  .form-input {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--card-border);
+    background: #120d0a;
+    color: #fff;
+    font-size: 0.95rem;
+    margin-top: 6px;
+    margin-bottom: 14px;
+  }
+
+  .pago-options {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin: 12px 0;
+  }
+
+  .pago-opt {
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid var(--card-border);
+    background: rgba(255,255,255,0.05);
+    color: #fff;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+  }
+
+  .pago-opt.active {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .descuento-box {
+    background: rgba(46, 160, 67, 0.14);
+    border: 1px solid rgba(46, 160, 67, 0.45);
+    border-radius: 12px;
+    padding: 12px;
+    margin: 12px 0;
+    font-size: 0.9rem;
+  }
+
+  .resumen-cuenta {
+    background: rgba(0,0,0,0.3);
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 12px;
+    font-size: 0.88rem;
+  }
+
+  .resumen-linea {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+
+  .modal-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    margin-top: 14px;
+  }
+
+  .btn-sec {
+    background: rgba(255,255,255,0.1);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .btn-prim {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 16px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .top-cats-bar {
+    background: rgba(12, 9, 7, 0.96);
+    border-bottom: 1px solid var(--card-border);
+    padding: 8px 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    overflow-x: auto;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+  }
+
+  .top-cat-btn {
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff8ee;
+    border: 1px solid var(--card-border);
+    border-radius: 999px;
+    padding: 6px 13px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+
+  .top-cat-btn:hover {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+  }
+
+  .top-cat-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+</style>
+</head>
+<body>
+
+<nav class="top-cats-bar" id="topCatsBar" aria-label="Categorías del menú"></nav>
+
+<header>
+  <div class="header-inner">
+    <div class="brand-row">
+      <div>
+        <div class="brand-title">Sabores &amp; Brasas Restó</div>
+        <div class="brand-sub" id="mesaActualTexto">Mesa sin asignar</div>
+        <div class="sync-badge offline" id="syncBadge" onclick="configurarUrlSheets()" title="Clic para configurar enlace de Google Sheets">Clic aquí para conectar Google Sheets</div>
+      </div>
+      <div class="header-controls">
+        <select id="selectMesaHeader" class="mesa-select-header" onchange="cambiarMesa(Number(this.value))"></select>
+        <button class="btn-pagar" onclick="abrirModalPago()">Pagar</button>
+      </div>
+    </div>
+
+    <div class="nav-bar">
+      <button id="btnPrev" class="nav-arrow" onclick="cambiarCategoria(-1)">&#8592; Anterior</button>
+      <div class="category-indicator">
+        <div id="categoriaTitulo" class="category-name">Platos a la Carta</div>
+        <div id="categoriaPaso" class="category-step">Pantalla 1 de 8</div>
+      </div>
+      <button id="btnNext" class="nav-arrow" onclick="cambiarCategoria(1)">Siguiente &#8594;</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div id="itemsContainer" class="items-list"></div>
+</main>
+
+<div class="bottom-bar">
+  <div class="bottom-inner">
+    <div>
+      <div class="total-label">Total</div>
+      <div id="totalDisplay" class="total-amount">$ 0</div>
+      <div id="acumuladoDisplay" class="acumulado-sub">Acumulado en mesa: $ 0</div>
+    </div>
+    <button class="btn-terminar" onclick="abrirModalPedido()">Terminar pedido</button>
+  </div>
+</div>
+
+<!-- Modal Configuración URL Google Sheets -->
+<div id="modalSheets" class="modal-backdrop">
+  <div class="modal-card">
+    <div class="modal-title">Conectar Google Sheets automático</div>
+    <p style="font-size:0.88rem;color:var(--text-muted);margin-bottom:10px;line-height:1.4;">
+      Pegá la URL de implementación de Google Apps Script (empieza con <b>https://script.google.com/macros/s/</b> y termina en <b>/exec</b>). La carta se actualizará sola cada 30 segundos.
+    </p>
+    <input type="url" id="inputSheetsUrl" class="form-input" placeholder="https://script.google.com/macros/s/.../exec">
+    <div class="modal-actions">
+      <button class="btn-sec" onclick="cerrarModal('modalSheets')">Cancelar</button>
+      <button class="btn-prim" onclick="guardarUrlSheets()">Guardar y sincronizar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Inicial de Selección de Mesa (1 a 10) -->
+<div id="modalMesa" class="modal-backdrop open">
+  <div class="modal-card">
+    <div class="modal-title">Seleccioná tu mesa</div>
+    <div class="mesas-grid" id="mesasGridInicial"></div>
+    <div class="modal-actions">
+      <button class="btn-prim" onclick="confirmarMesaInicial()">Ingresar a la carta</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Terminar Pedido (WhatsApp) -->
+<div id="modalPedido" class="modal-backdrop">
+  <div class="modal-card">
+    <div class="modal-title">Terminar pedido</div>
+    <label for="inputWspPedido">Ingrese el número de WhatsApp (los 8 dígitos):</label>
+    <div class="wsp-prefix-group">
+      <span class="wsp-prefix-badge">+54 9 11</span>
+      <input type="tel" id="inputWspPedido" class="form-input" maxlength="10" placeholder="Ej: 2036.3694">
+    </div>
+    <div id="detallePedidoActual" class="resumen-cuenta"></div>
+    <div class="modal-actions">
+      <button class="btn-sec" onclick="cerrarModal('modalPedido')">Seguir eligiendo</button>
+      <button class="btn-prim" onclick="enviarPedidoWhatsApp()">Enviar pedido</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Pagar -->
+<div id="modalPago" class="modal-backdrop">
+  <div class="modal-card">
+    <div class="modal-title">Pagar cuenta</div>
+    <div id="resumenCuentaMesa" class="resumen-cuenta"></div>
+    <div class="pago-options">
+      <button type="button" class="pago-opt active" data-metodo="Efectivo" onclick="seleccionarMetodoPago('Efectivo', this)">Efectivo</button>
+      <button type="button" class="pago-opt" data-metodo="Débito" onclick="seleccionarMetodoPago('Débito', this)">Débito</button>
+      <button type="button" class="pago-opt" data-metodo="Tarjeta" onclick="seleccionarMetodoPago('Tarjeta', this)">Tarjeta</button>
+      <button type="button" class="pago-opt" data-metodo="QR" onclick="seleccionarMetodoPago('QR', this)">QR</button>
+      <button type="button" class="pago-opt" data-metodo="Transferencia" onclick="seleccionarMetodoPago('Transferencia', this)">Transferencia</button>
+    </div>
+    <div id="infoPagoBox" class="descuento-box"></div>
+    <label for="inputWspPago">Ingrese el número de WhatsApp (los 8 dígitos):</label>
+    <div class="wsp-prefix-group">
+      <span class="wsp-prefix-badge">+54 9 11</span>
+      <input type="tel" id="inputWspPago" class="form-input" maxlength="10" placeholder="Ej: 2036.3694">
+    </div>
+    <div class="modal-actions">
+      <button class="btn-sec" onclick="cerrarModal('modalPago')">Volver</button>
+      <button class="btn-prim" onclick="finalizarPagoWhatsApp()">Finalizar pago</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const CATEGORIAS_RESPALDO = [
+  {
+    nombre: "Platos a la Carta",
+    items: [
+      { id: "CAR-01", nombre: "Bife de Chorizo Clásico (400g)", desc: "Corte premium a las brasas de quebracho acompañado de papas rústicas al romero", precio: 36700 },
+      { id: "CAR-02", nombre: "Ojo de Bife Madurado (450g)", desc: "Con manteca de chimichurri ahumado y vegetales asados de estación", precio: 27500 },
+      { id: "CAR-03", nombre: "Asado de Tira Especial (500g)", desc: "Corte de centro a cocción lenta con sal marina y ensalada criolla fresca", precio: 23000 },
+      { id: "CAR-04", nombre: "Entraña Fina Entera Grillada", desc: "Sellada a fuego vivo con sal marina y emulsión tibia de pimientos asados", precio: 29000 },
+      { id: "CAR-05", nombre: "Vacío del Fino Braseado", desc: "Cocción a baja temperatura durante 6 horas con puré trufado y demi-glace", precio: 22500 },
+      { id: "CAR-06", nombre: "Matambre de Cerdo a la Pizza", desc: "Salsa pomodoro casera, mozzarella fundida, jamón cocido natural y orégano fresco", precio: 19500 },
+      { id: "CAR-07", nombre: "Bondiola Glaseada al Malbec", desc: "Braseada al disco con reducción de malbec y batatas caramelizadas", precio: 21000 },
+      { id: "CAR-08", nombre: "Medio Pollo de Campo Deshuesado", desc: "A la brasa marinado con limón, mostaza antigua, finas hierbas y papas rejilla", precio: 16500 },
+      { id: "CAR-09", nombre: "Milanesa de Bife de Chorizo Sabores", desc: "Doble empanado crujiente con guarnición de papas fritas bastón a caballo", precio: 18500 },
+      { id: "CAR-10", nombre: "Milanesa Napolitana para Exigentes", desc: "Salsa pomodoro, queso brie fundido, tomates secos confitados y albahaca fresca", precio: 19800 }
+    ]
+  },
+  {
+    nombre: "Promociones",
+    items: [
+      { id: "PRO-01", nombre: "Menú Ejecutivo Brasas", desc: "Bife angus (250g) con papas rústicas o ensalada mixta, bebida sin alcohol y café", precio: 16500 },
+      { id: "PRO-02", nombre: "Combo Parrillero Individual", desc: "Asado de tira, chorizo bombón, morcilla, papas fritas bastón y gaseosa línea Coca-Cola", precio: 18500 },
+      { id: "PRO-03", nombre: "Menú Pasta & Copa", desc: "Sorrentinos caseros a elección con copa de vino Malbec de la casa y postre del día", precio: 15500 },
+      { id: "PRO-04", nombre: "Almuerzo Gourmet Ligero", desc: "Suprema grillada a las hierbas, ensalada Caesar clásica y jarra de limonada fresca", precio: 14000 },
+      { id: "PRO-05", nombre: "Promo Burger Artesanal Doble", desc: "Doble medallón de carne madurada, cheddar, panceta crocante, papas rústicas y pinta", precio: 13500 }
+    ]
+  }
+];
+
+let CATEGORIAS = JSON.parse(localStorage.getItem("carta_cache_categorias") || "null") || CATEGORIAS_RESPALDO;
+let SHEETS_WEBAPP_URL = localStorage.getItem("carta_sheets_url") || "";
+
+let mesaSeleccionada = 1;
+let indiceCategoria = 0;
+let seleccionActual = {};
+let pedidosPorMesa = {};
+let metodoPagoSeleccionado = "Efectivo";
+
+function configurarUrlSheets() {
+  document.getElementById("inputSheetsUrl").value = SHEETS_WEBAPP_URL;
+  document.getElementById("modalSheets").classList.add("open");
+}
+
+function guardarUrlSheets() {
+  const url = document.getElementById("inputSheetsUrl").value.trim();
+  if (!url) {
+    alert("Pegá la URL de Google Apps Script.");
+    return;
+  }
+  SHEETS_WEBAPP_URL = url;
+  localStorage.setItem("carta_sheets_url", url);
+  cerrarModal("modalSheets");
+  sincronizarDesdeGoogleSheets();
+}
+
+async function sincronizarDesdeGoogleSheets() {
+  const badge = document.getElementById("syncBadge");
+  if (!SHEETS_WEBAPP_URL) {
+    badge.textContent = "Clic aquí para conectar Google Sheets";
+    badge.classList.add("offline");
+    return;
+  }
+
+  try {
+    const res = await fetch(SHEETS_WEBAPP_URL + "?t=" + Date.now());
+    const data = await res.json();
+    if (data && data.ok && Array.isArray(data.categorias) && data.categorias.length > 0) {
+      const catActualNombre = CATEGORIAS[indiceCategoria] ? CATEGORIAS[indiceCategoria].nombre : "";
+      CATEGORIAS = data.categorias;
+      localStorage.setItem("carta_cache_categorias", JSON.stringify(CATEGORIAS));
+
+      const nuevoIdx = CATEGORIAS.findIndex(c => c.nombre === catActualNombre);
+      if (nuevoIdx >= 0) {
+        indiceCategoria = nuevoIdx;
+      } else if (indiceCategoria >= CATEGORIAS.length) {
+        indiceCategoria = 0;
+      }
+
+      renderizarCategoria();
+      actualizarTotales();
+
+      const hora = new Date().toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      badge.textContent = "Sincronizado con Google Sheets (" + hora + ")";
+      badge.classList.remove("offline");
+    }
+  } catch (err) {
+    badge.textContent = "Modo local (revisar URL de Sheets)";
+    badge.classList.add("offline");
+  }
+}
+
+function formatoPesos(valor) {
+  return "$ " + Number(valor || 0).toLocaleString("es-AR");
+}
+
+function initMesas() {
+  const grid = document.getElementById("mesasGridInicial");
+  const selectHeader = document.getElementById("selectMesaHeader");
+  grid.innerHTML = "";
+  selectHeader.innerHTML = "";
+
+  for (let m = 1; m <= 10; m++) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "mesa-btn" + (m === mesaSeleccionada ? " active" : "");
+    btn.textContent = "Mesa " + m;
+    btn.onclick = () => {
+      mesaSeleccionada = m;
+      document.querySelectorAll("#mesasGridInicial .mesa-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+    };
+    grid.appendChild(btn);
+
+    const opt = document.createElement("option");
+    opt.value = m;
+    opt.textContent = "Mesa " + m;
+    selectHeader.appendChild(opt);
+  }
+}
+
+function confirmarMesaInicial() {
+  document.getElementById("selectMesaHeader").value = mesaSeleccionada;
+  actualizarTextoMesa();
+  actualizarTotales();
+  document.getElementById("modalMesa").classList.remove("open");
+  if (!SHEETS_WEBAPP_URL) {
+    configurarUrlSheets();
+  }
+}
+
+function cambiarMesa(nuevaMesa) {
+  mesaSeleccionada = nuevaMesa;
+  actualizarTextoMesa();
+  actualizarTotales();
+}
+
+function actualizarTextoMesa() {
+  document.getElementById("mesaActualTexto").textContent = "Mesa " + mesaSeleccionada;
+}
+
+function cambiarCategoria(delta) {
+  const nuevoIndice = indiceCategoria + delta;
+  if (nuevoIndice >= 0 && nuevoIndice < CATEGORIAS.length) {
+    indiceCategoria = nuevoIndice;
+    renderizarCategoria();
+  }
+}
+
+function renderizarBotonesCategorias() {
+  const bar = document.getElementById("topCatsBar");
+  if (!bar) return;
+  bar.innerHTML = "";
+  CATEGORIAS.forEach((cat, idx) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "top-cat-btn" + (idx === indiceCategoria ? " active" : "");
+    btn.textContent = cat.nombre;
+    btn.onclick = () => {
+      indiceCategoria = idx;
+      renderizarCategoria();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+    bar.appendChild(btn);
+  });
+}
+
+function renderizarCategoria() {
+  renderizarBotonesCategorias();
+  if (!CATEGORIAS.length) return;
+  const cat = CATEGORIAS[indiceCategoria];
+  document.getElementById("categoriaTitulo").textContent = cat.nombre;
+  document.getElementById("categoriaPaso").textContent = `Pantalla ${indiceCategoria + 1} de ${CATEGORIAS.length}`;
+
+  const btnPrev = document.getElementById("btnPrev");
+  const btnNext = document.getElementById("btnNext");
+
+  btnPrev.style.visibility = indiceCategoria === 0 ? "hidden" : "visible";
+  btnNext.style.visibility = indiceCategoria === CATEGORIAS.length - 1 ? "hidden" : "visible";
+
+  const container = document.getElementById("itemsContainer");
+  container.innerHTML = "";
+
+  cat.items.forEach(item => {
+    const cant = seleccionActual[item.id] || 0;
+    const isSelected = cant > 0;
+
+    const card = document.createElement("div");
+    card.className = "item-card" + (isSelected ? " selected" : "");
+    card.id = "card-" + item.id;
+
+    card.innerHTML = `
+      <div class="item-top">
+        <input type="checkbox" class="item-check" ${isSelected ? "checked" : ""} onchange="toggleItem('${item.id}', this.checked)">
+        <div>
+          <div class="item-id">${item.id}</div>
+          <div class="item-title">${item.nombre}</div>
+          <div class="item-desc">${item.desc}</div>
+        </div>
+      </div>
+      <div class="item-bottom">
+        <div class="item-price">${formatoPesos(item.precio)}</div>
+        <div class="qty-box">
+          <button type="button" class="qty-btn" onclick="ajustarCantidad('${item.id}', -1)">-</button>
+          <span class="qty-val" id="qty-${item.id}">${cant || 1}</span>
+          <button type="button" class="qty-btn" onclick="ajustarCantidad('${item.id}', 1)">+</button>
+        </div>
+      </div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+function buscarItemPorId(id) {
+  for (const cat of CATEGORIAS) {
+    const found = cat.items.find(i => i.id === id);
+    if (found) return found;
+  }
+  return null;
+}
+
+function toggleItem(id, checked) {
+  if (checked) {
+    seleccionActual[id] = seleccionActual[id] && seleccionActual[id] > 0 ? seleccionActual[id] : 1;
+  } else {
+    delete seleccionActual[id];
+  }
+  renderizarCategoria();
+  actualizarTotales();
+}
+
+function ajustarCantidad(id, delta) {
+  const actual = seleccionActual[id] || 1;
+  const nueva = actual + delta;
+  if (nueva <= 0) {
+    delete seleccionActual[id];
+  } else {
+    seleccionActual[id] = nueva;
+  }
+  renderizarCategoria();
+  actualizarTotales();
+}
+
+function calcularSubtotalActual() {
+  let suma = 0;
+  for (const [id, cant] of Object.entries(seleccionActual)) {
+    const item = buscarItemPorId(id);
+    if (item && cant > 0) {
+      suma += item.precio * cant;
+    }
+  }
+  return suma;
+}
+
+function calcularAcumuladoMesa(mesa) {
+  const lista = pedidosPorMesa[mesa] || [];
+  return lista.reduce((acc, p) => acc + p.subtotal, 0);
+}
+
+function actualizarTotales() {
+  const subtotalActual = calcularSubtotalActual();
+  const acumuladoMesa = calcularAcumuladoMesa(mesaSeleccionada);
+  document.getElementById("totalDisplay").textContent = formatoPesos(subtotalActual);
+  document.getElementById("acumuladoDisplay").textContent = "Acumulado en mesa: " + formatoPesos(acumuladoMesa);
+}
+
+function abrirModalPedido() {
+  const entries = Object.entries(seleccionActual).filter(([, c]) => c > 0);
+  if (entries.length === 0) {
+    alert("Seleccioná al menos un ítem antes de terminar el pedido.");
+    return;
+  }
+  const box = document.getElementById("detallePedidoActual");
+  let html = "";
+  entries.forEach(([id, cant]) => {
+    const item = buscarItemPorId(id);
+    if (item) {
+      html += `<div class="resumen-linea"><span>${cant}x ${item.nombre}</span><span>${formatoPesos(item.precio * cant)}</span></div>`;
+    }
+  });
+  html += `<div class="resumen-linea" style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.12);font-weight:800;"><span>Total pedido</span><span>${formatoPesos(calcularSubtotalActual())}</span></div>`;
+  box.innerHTML = html;
+
+  document.getElementById("modalPedido").classList.add("open");
+  setTimeout(() => document.getElementById("inputWspPedido").focus(), 50);
+}
+
+function enviarPedidoWhatsApp() {
+  const entries = Object.entries(seleccionActual).filter(([, c]) => c > 0);
+  if (entries.length === 0) {
+    alert("Seleccioná al menos un ítem antes de terminar el pedido.");
+    return;
+  }
+  const soloDigitos = document.getElementById("inputWspPedido").value.replace(/\D/g, "");
+  if (soloDigitos.length !== 8) {
+    alert("Ingresá exactamente los 8 dígitos del celular (ej: 2036.3694).");
+    document.getElementById("inputWspPedido").focus();
+    return;
+  }
+  const tel = "54911" + soloDigitos;
+
+  const detalleItems = entries.map(([id, cant]) => {
+    const item = buscarItemPorId(id);
+    return `- ${cant}x ${item.nombre} (${formatoPesos(item.precio * cant)})`;
+  });
+  const subtotal = calcularSubtotalActual();
+
+  if (!pedidosPorMesa[mesaSeleccionada]) {
+    pedidosPorMesa[mesaSeleccionada] = [];
+  }
+  pedidosPorMesa[mesaSeleccionada].push({
+    lineas: detalleItems,
+    subtotal: subtotal
+  });
+
+  seleccionActual = {};
+  renderizarCategoria();
+  actualizarTotales();
+  cerrarModal("modalPedido");
+
+  const acumuladoTotal = calcularAcumuladoMesa(mesaSeleccionada);
+  const texto = encodeURIComponent(
+    "Hola! Pedido de Mesa " + mesaSeleccionada + " (Sabores & Brasas Restó):\n" +
+    detalleItems.join("\n") +
+    "\nSubtotal pedido: " + formatoPesos(subtotal) +
+    "\nTotal acumulado en mesa: " + formatoPesos(acumuladoTotal)
+  );
+  const url = `https://wa.me/${tel}?text=${texto}`;
+  window.open(url, "_blank");
+}
+
+function abrirModalPago() {
+  const acumulado = calcularAcumuladoMesa(mesaSeleccionada);
+  const enCurso = calcularSubtotalActual();
+  const totalCuenta = acumulado + enCurso;
+
+  const resumen = document.getElementById("resumenCuentaMesa");
+  const pedidosPrevios = pedidosPorMesa[mesaSeleccionada] || [];
+  let lineasHtml = "";
+  pedidosPrevios.forEach((p, idx) => {
+    lineasHtml += `<div class="resumen-linea"><span>Pedido #${idx + 1}</span><span>${formatoPesos(p.subtotal)}</span></div>`;
+  });
+  if (enCurso > 0) {
+    lineasHtml += `<div class="resumen-linea"><span>Selección actual sin enviar</span><span>${formatoPesos(enCurso)}</span></div>`;
+  }
+  if (!lineasHtml) {
+    lineasHtml = `<div class="resumen-linea"><span>Consumo registrado</span><span>$ 0</span></div>`;
+  }
+  lineasHtml += `<div class="resumen-linea" style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.12);font-weight:800;"><span>Subtotal mesa</span><span>${formatoPesos(totalCuenta)}</span></div>`;
+  resumen.innerHTML = lineasHtml;
+
+  const wspPedidoVal = document.getElementById("inputWspPedido").value.trim();
+  const wspPagoInput = document.getElementById("inputWspPago");
+  if (wspPedidoVal && !wspPagoInput.value.trim()) {
+    wspPagoInput.value = wspPedidoVal;
+  }
+
+  refrescarCalculoPago(totalCuenta);
+  document.getElementById("modalPago").classList.add("open");
+}
+
+function seleccionarMetodoPago(metodo, btnEl) {
+  metodoPagoSeleccionado = metodo;
+  document.querySelectorAll(".pago-opt").forEach(b => b.classList.remove("active"));
+  btnEl.classList.add("active");
+  const totalCuenta = calcularAcumuladoMesa(mesaSeleccionada) + calcularSubtotalActual();
+  refrescarCalculoPago(totalCuenta);
+}
+
+function refrescarCalculoPago(totalCuenta) {
+  const box = document.getElementById("infoPagoBox");
+  if (metodoPagoSeleccionado === "Efectivo") {
+    const descuento = Math.round(totalCuenta * 0.10);
+    const importeFinal = totalCuenta - descuento;
+    box.innerHTML = `
+      <div style="font-weight:800;color:#86efac;margin-bottom:4px;">Pago en Efectivo: 10% de descuento aplicado</div>
+      <div>Descuento (10%): -${formatoPesos(descuento)}</div>
+      <div style="font-size:1.05rem;font-weight:800;margin-top:4px;">Importe a pagar: ${formatoPesos(importeFinal)}</div>
+    `;
+  } else {
+    box.innerHTML = `
+      <div style="font-weight:700;margin-bottom:4px;">Medio de pago: ${metodoPagoSeleccionado}</div>
+      <div style="font-size:1.05rem;font-weight:800;">Importe a pagar: ${formatoPesos(totalCuenta)}</div>
+    `;
+  }
+}
+
+function finalizarPagoWhatsApp() {
+  const soloDigitos = document.getElementById("inputWspPago").value.replace(/\D/g, "");
+  if (soloDigitos.length !== 8) {
+    alert("Ingresá exactamente los 8 dígitos del celular (ej: 2036.3694).");
+    document.getElementById("inputWspPago").focus();
+    return;
+  }
+  const tel = "54911" + soloDigitos;
+
+  const totalCuenta = calcularAcumuladoMesa(mesaSeleccionada) + calcularSubtotalActual();
+  const esEfectivo = metodoPagoSeleccionado === "Efectivo";
+  const descuento = esEfectivo ? Math.round(totalCuenta * 0.10) : 0;
+  const importeFinal = totalCuenta - descuento;
+
+  const texto = encodeURIComponent(
+    "Solicitud de cobro - Mesa " + mesaSeleccionada + " (Sabores & Brasas Restó):\n" +
+    "Medio de pago: " + metodoPagoSeleccionado + "\n" +
+    (esEfectivo ? "Subtotal: " + formatoPesos(totalCuenta) + "\nDescuento Efectivo (10%): -" + formatoPesos(descuento) + "\n" : "") +
+    "Importe a pagar: " + formatoPesos(importeFinal) + "\n" +
+    "Por favor, acercarse a la mesa para cobrar."
+  );
+
+  pedidosPorMesa[mesaSeleccionada] = [];
+  seleccionActual = {};
+  indiceCategoria = 0;
+  renderizarCategoria();
+  actualizarTotales();
+  cerrarModal("modalPago");
+  initMesas();
+  document.getElementById("modalMesa").classList.add("open");
+
+  const url = `https://wa.me/${tel}?text=${texto}`;
+  window.open(url, "_blank");
+}
+
+function cerrarModal(id) {
+  document.getElementById(id).classList.remove("open");
+}
+
+initMesas();
+renderizarCategoria();
+actualizarTotales();
+sincronizarDesdeGoogleSheets();
+setInterval(sincronizarDesdeGoogleSheets, 30000);
+</script>
+</body>
+</html>
